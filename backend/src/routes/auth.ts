@@ -51,7 +51,8 @@ const password = z
   .refine((value) => Buffer.byteLength(value) <= 72, 'The password is too long (72 bytes at most).');
 
 export const authRouter = Router();
-authRouter.use(authIpLimiter);
+// Only the guessable endpoints: /me and /refresh are called on every visit.
+authRouter.use(['/signup', '/login', '/forgot-password', '/reset-password'], authIpLimiter);
 
 authRouter.post('/signup', async (req, res) => {
   const input = z

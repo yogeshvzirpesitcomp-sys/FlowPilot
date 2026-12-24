@@ -20,10 +20,11 @@ export const provider: BillingProvider = mock
 /** Only present when the mock gateway is active. */
 export const mockGateway = mock?.gateway ?? null;
 
-const liveSubscriptionId = (user: UserDoc) =>
-  user.subscription.status === 'active' || user.subscription.status === 'past_due'
-    ? user.subscription.subscriptionId
-    : null;
+/** Subscriptions of another gateway do not count: this one cannot manage them. */
+function liveSubscriptionId({ subscription: sub }: UserDoc) {
+  const live = sub.status === 'active' || sub.status === 'past_due';
+  return live && sub.provider === provider.name ? (sub.subscriptionId ?? null) : null;
+}
 
 /** The single place where gateway state becomes app state. Idempotent. */
 export async function applySnapshot(snapshot: SubscriptionSnapshot) {

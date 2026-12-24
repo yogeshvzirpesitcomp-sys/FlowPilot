@@ -1,4 +1,4 @@
-import { PLANS, effectiveInterval, withinWebsiteLimit, type Plan } from '../config/plans.js';
+import { effectiveInterval, withinWebsiteLimit, type Plan } from '../config/plans.js';
 import { AppError, conflict, forbidden, isDuplicateKey, notFound } from '../lib/errors.js';
 import { enqueueManualRun, scheduleWebsite } from '../jobs/queue.js';
 import { Run, Website, type RunDoc, type UserDoc, type WebsiteDoc } from '../models/index.js';
@@ -7,6 +7,7 @@ import { effectivePlan, withQuotaLock } from './entitlements.js';
 
 const RUNS_PAGE = 20;
 const FAILED_RETRY_MS = 60_000;
+const EVERY = { free: 'day', pro: 'hour', business: '15 minutes' } as const;
 
 const websiteLimitError = (plan: Plan) =>
   forbidden(
@@ -152,7 +153,11 @@ export async function runNow(user: UserDoc, id: string) {
     const wait = last.status === 'failed' ? FAILED_RETRY_MS : plan.minIntervalMinutes * 60_000;
     const availableAt = new Date(last.createdAt.getTime() + wait);
     if (availableAt > new Date()) {
-      throw new AppError(429, 'RUN_TOO_SOON', `The ${PLANS[plan.id].name} plan allows the next audit later.`, { availableAt });
+      const message =
+        last.status === 'failed'
+          ? 'The last audit has only just failed. Give it a minute.'
+          : `The ${plan.name} plan allows one audit every ${EVERY[plan.id]}.`;
+      throw new AppError(429, 'RUN_TOO_SOON', message, { availableAt });
     }
   }
   if (!(await enqueueManualRun(site, user))) {

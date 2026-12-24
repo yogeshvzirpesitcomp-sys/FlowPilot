@@ -103,7 +103,7 @@ export const mockProvider: AiProvider = {
     const top = report.issues.slice(0, 8);
     return {
       summary: top[0]
-        ? `The site scores ${report.overallScore} out of 100 with ${report.issues.length} open issues. Start here: ${top[0].title.toLowerCase()}.`
+        ? `The site scores ${report.overallScore} out of 100 with ${report.issues.length} open issue${report.issues.length === 1 ? '' : 's'}. Start with the first one below.`
         : `The site scores ${report.overallScore} out of 100 and passed every check.`,
       suggestions: top.length
         ? top.map((issue) => ({

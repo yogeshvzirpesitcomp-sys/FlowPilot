@@ -1,0 +1,19 @@
+{
+  "name": "flowpilot",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.12" },
+  "workspaces": ["backend", "frontend"],
+  "scripts": {
+    "dev": "concurrently -k -n db,api,web -c gray,blue,green \"npm run db\" \"npm run dev -w backend\" \"npm run dev -w frontend\"",
+    "db": "npm run db -w backend",
+    "seed": "npm run seed -w backend",
+    "build": "npm run build -w backend && npm run build -w frontend",
+    "lint": "npm run lint --workspaces",
+    "typecheck": "npm run typecheck --workspaces",
+    "test": "npm run test -w backend"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  }
+}
